@@ -1,4 +1,4 @@
-# OpenCode 会话头本地代理 —— 简易图形界面
+﻿# OpenCode 会话头本地代理 —— 简易图形界面
 # 用法：双击「启动 OpenCode 代理.bat」，本脚本负责界面、托盘与代理进程管理。
 # 自检：powershell -NoProfile -ExecutionPolicy Bypass -File gui.ps1 -Smoke
 
