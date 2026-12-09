@@ -10,6 +10,15 @@ Add-Type -AssemblyName System.Drawing
 $ErrorActionPreference = 'Stop'
 [System.Windows.Forms.Application]::EnableVisualStyles()
 
+$script:guiErrLog = Join-Path (Split-Path -Parent $MyInvocation.MyCommand.Path) '.gui-error.log'
+trap {
+    try {
+        $line = (Get-Date -Format 'yyyy-MM-dd HH:mm:ss') + ' ' + $_.Exception.GetType().FullName + ': ' + $_.Exception.Message + "`r`n" + $_.ScriptStackTrace
+        [System.IO.File]::AppendAllText($script:guiErrLog, $line + "`r`n", [System.Text.Encoding]::UTF8)
+    } catch { }
+    exit 1
+}
+
 $script:smoke = $Smoke
 
 $scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
@@ -438,14 +447,19 @@ $form.add_FormClosing({
 
 # 启动后自动开一次
 $form.add_Shown({
-        Write-Log '界面就绪。点「启动代理」开始；关闭窗口会缩到托盘，代理继续跑。' 'info'
-        [int]$port = 8787
-        if (Test-LocalPort -Port $port -and $null -ne (Get-ProxyHealth -Port $port)) {
-            Write-Log '检测到 8787 端口已有代理在跑，直接接管显示。' 'warn'
-            Update-BaseUrl -Port $port
-            $timer.Start()
-        } else {
-            Start-Proxy
+        try {
+            Write-Log '界面就绪。点「启动代理」开始；关闭窗口会缩到托盘，代理继续跑。' 'info'
+            [int]$port = 8787
+            if (Test-LocalPort -Port $port -and $null -ne (Get-ProxyHealth -Port $port)) {
+                Write-Log '检测到 8787 端口已有代理在跑，直接接管显示。' 'warn'
+                Update-BaseUrl -Port $port
+                $timer.Start()
+            } else {
+                Start-Proxy
+            }
+        } catch {
+            [System.IO.File]::AppendAllText($script:guiErrLog, 'shown: ' + $_.Exception.ToString() + "`r`n", [System.Text.Encoding]::UTF8)
+            Write-Log ('界面初始化失败: ' + $_.Exception.Message) 'err'
         }
     })
 
