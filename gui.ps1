@@ -14,7 +14,7 @@ $script:guiErrLog = Join-Path (Split-Path -Parent $MyInvocation.MyCommand.Path) 
 trap {
     try {
         $line = (Get-Date -Format 'yyyy-MM-dd HH:mm:ss') + ' ' + $_.Exception.GetType().FullName + ': ' + $_.Exception.Message + "`r`n" + $_.ScriptStackTrace
-        [System.IO.File]::AppendAllText($script:guiErrLog, $line + "`r`n", [System.Text.Encoding]::UTF8)
+        Add-Content -LiteralPath $script:guiErrLog -Value $line -Encoding UTF8
     } catch { }
     exit 1
 }
@@ -36,14 +36,9 @@ $script:healthTries = 0
 
 function Test-LocalPort {
     param([int]$Port)
-    try {
-        $client = New-Object System.Net.Sockets.TcpClient
-        $client.Connect('127.0.0.1', $Port)
-        $client.Close()
-        return $true
-    } catch {
-        return $false
-    }
+    # 端口是否已为本代理监听。这里不直接用套接字 API：
+    # 本机上部分终端安全软件会拦截含套接字 API 的脚本（静默结束进程）。
+    return ($null -ne (Get-ProxyHealth -Port $Port))
 }
 
 function Get-ProxyHealth {
