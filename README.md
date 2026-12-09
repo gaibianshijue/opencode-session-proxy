@@ -1,4 +1,4 @@
-# OpenCode 会话头本地代理
+﻿# OpenCode 会话头本地代理
 
 给沉浸式翻译这类**发不出自定义请求头**的浏览器扩展，在本地补上 OpenCode Go / Zen 必需的
 `x-opencode-session`，让它们也能用上 OpenCode 的模型。
@@ -137,3 +137,10 @@ OpenCode Go 的官方定位是给 OpenCode 及同类**编码 agent** 用的，�
 ## License
 
 MIT
+
+## FAQ：双击 bat 没反应、窗口不出现
+
+1. 先双击 诊断.bat，它会把控制台输出写到 .gui-diag.log 并打开给你看。
+2. 若日志里有 ParserError：gui.ps1 的 UTF-8 BOM 丢了，用 PowerShell 重写并加 BOM。
+3. 若**完全没有任何输出**：本机上某些终端安全软件会静默结束含套接字 API（如 TcpClient）的 PowerShell 脚本。本项目已规避这点（端口检测改为访问本地 /__health），请更新到最新代码。
+
